@@ -1,10 +1,10 @@
 /* =========================================
-   NexusAI v2.0 – App Logic
+   MiniMind v2.0 – App Logic
    Auth + Chat History + Google Sign-in
    ========================================= */
 
 // ============ STATE ============
-let API_KEY = localStorage.getItem('nexus_api_key') || '';
+let API_KEY = localStorage.getItem('minimind_api_key') || '';
 let demoMode = false;
 let currentCategory = null;
 let chatHistory = [];           // current session messages for API
@@ -43,18 +43,18 @@ const CATEGORIES = [
     systemPrompt:`You are an expert career counselor. Help with resumes, interview prep, salary negotiation, career growth and workplace conflicts.`,
     suggestions:['How to write a standout resume?','Common interview questions?','How to negotiate salary?','How to switch careers?'] },
   { id:'general', emoji:'🌍', title:'General AI', desc:'Any question, any topic', count:'Unlimited',
-    systemPrompt:`You are NexusAI, a highly intelligent assistant with broad expertise. Provide thoughtful, accurate, well-structured answers on any topic.`,
+    systemPrompt:`You are MiniMind, a highly intelligent assistant with broad expertise. Provide thoughtful, accurate, well-structured answers on any topic.`,
     suggestions:['Explain quantum computing simply','Biggest problems facing humanity?','How does the stock market work?','Tips for a happy life?'] }
 ];
 
 // ============ SAVED CHAT SESSIONS ============
 function getSessions() {
   const uid = currentUser?.uid || 'guest';
-  return JSON.parse(localStorage.getItem(`nexus_sessions_${uid}`) || '[]');
+  return JSON.parse(localStorage.getItem(`minimind_sessions_${uid}`) || '[]');
 }
 function saveSessions(sessions) {
   const uid = currentUser?.uid || 'guest';
-  localStorage.setItem(`nexus_sessions_${uid}`, JSON.stringify(sessions));
+  localStorage.setItem(`minimind_sessions_${uid}`, JSON.stringify(sessions));
 }
 function saveCurrentSession(title, messages) {
   if (!currentSessionId) return;
@@ -124,7 +124,7 @@ function init() {
   renderCategories();
 
   // Check existing login
-  const saved = localStorage.getItem('nexus_user');
+  const saved = localStorage.getItem('minimind_user');
   if (saved) {
     try {
       currentUser = JSON.parse(saved);
@@ -162,13 +162,13 @@ function loginWithEmail() {
   if (password.length < 6) { showToast('Password must be at least 6 characters', 'error'); return; }
 
   // Check stored users
-  const users = JSON.parse(localStorage.getItem('nexus_users') || '{}');
+  const users = JSON.parse(localStorage.getItem('minimind_users') || '{}');
   const user = users[email];
   if (!user) { showToast('No account found. Please sign up!', 'error'); return; }
   if (user.password !== btoa(password)) { showToast('Incorrect password', 'error'); return; }
 
   currentUser = { uid: email, name: user.name, email, avatar: user.avatar || null };
-  localStorage.setItem('nexus_user', JSON.stringify(currentUser));
+  localStorage.setItem('minimind_user', JSON.stringify(currentUser));
   enterApp();
   showToast(`👋 Welcome back, ${user.name}!`, 'success');
 }
@@ -181,14 +181,14 @@ function registerWithEmail() {
   if (!email || !isValidEmail(email)) { showToast('Please enter a valid email', 'error'); return; }
   if (password.length < 6) { showToast('Password must be at least 6 characters', 'error'); return; }
 
-  const users = JSON.parse(localStorage.getItem('nexus_users') || '{}');
+  const users = JSON.parse(localStorage.getItem('minimind_users') || '{}');
   if (users[email]) { showToast('Account already exists. Please sign in!', 'error'); return; }
 
   users[email] = { name, password: btoa(password), avatar: null, createdAt: Date.now() };
-  localStorage.setItem('nexus_users', JSON.stringify(users));
+  localStorage.setItem('minimind_users', JSON.stringify(users));
 
   currentUser = { uid: email, name, email, avatar: null };
-  localStorage.setItem('nexus_user', JSON.stringify(currentUser));
+  localStorage.setItem('minimind_user', JSON.stringify(currentUser));
   enterApp();
   showToast(`🎉 Account created! Welcome, ${name}!`, 'success');
 }
@@ -223,17 +223,17 @@ function googleFallbackPopup() {
   const email = prompt('Enter your Google email address (e.g. you@gmail.com):');
   if (!email || !isValidEmail(email)) { showToast('Invalid email', 'error'); return; }
 
-  const users = JSON.parse(localStorage.getItem('nexus_users') || '{}');
+  const users = JSON.parse(localStorage.getItem('minimind_users') || '{}');
   if (!users[email]) {
     users[email] = { name, password: null, avatar: null, provider: 'google', createdAt: Date.now() };
-    localStorage.setItem('nexus_users', JSON.stringify(users));
+    localStorage.setItem('minimind_users', JSON.stringify(users));
   }
 
   currentUser = {
     uid: email, name: users[email].name || name, email,
     avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=7c3aed&color=fff&rounded=true`
   };
-  localStorage.setItem('nexus_user', JSON.stringify(currentUser));
+  localStorage.setItem('minimind_user', JSON.stringify(currentUser));
   enterApp();
   showToast(`🎉 Signed in with Google! Welcome, ${name}!`, 'success');
 }
@@ -246,12 +246,12 @@ function handleGoogleCredential(response) {
       uid: payload.sub, name: payload.name, email: payload.email,
       avatar: payload.picture
     };
-    const users = JSON.parse(localStorage.getItem('nexus_users') || '{}');
+    const users = JSON.parse(localStorage.getItem('minimind_users') || '{}');
     if (!users[payload.email]) {
       users[payload.email] = { name: payload.name, provider: 'google', avatar: payload.picture, createdAt: Date.now() };
-      localStorage.setItem('nexus_users', JSON.stringify(users));
+      localStorage.setItem('minimind_users', JSON.stringify(users));
     }
-    localStorage.setItem('nexus_user', JSON.stringify(currentUser));
+    localStorage.setItem('minimind_user', JSON.stringify(currentUser));
     enterApp();
     showToast(`🎉 Welcome, ${payload.name}!`, 'success');
   } catch(e) {
@@ -264,7 +264,7 @@ function signOut() {
   chatHistory = [];
   currentSessionId = null;
   currentCategory = null;
-  localStorage.removeItem('nexus_user');
+  localStorage.removeItem('minimind_user');
   closeSettings();
   document.getElementById('app').classList.add('hidden');
   document.getElementById('auth-screen').classList.remove('hidden');
@@ -368,7 +368,7 @@ function saveApiKey() {
   API_KEY = key; demoMode = false;
   localStorage.setItem('nexus_api_key', key);
   document.getElementById('api-modal').classList.add('hidden');
-  showToast('🎉 API Key activated!', 'success');
+  showToast('🎉 API Key activated! MiniMind is ready.', 'success');
 }
 function skipApiKey() {
   demoMode = true;
@@ -648,7 +648,7 @@ function setAccent(from, to) {
   document.documentElement.style.setProperty('--accent-to', to);
   document.querySelectorAll('.accent-btn').forEach(b => b.classList.remove('active'));
   event.target.classList.add('active');
-  localStorage.setItem('nexus_accent', JSON.stringify({ from, to }));
+  localStorage.setItem('minimind_accent', JSON.stringify({ from, to }));
   showToast('🎨 Accent updated!', 'success');
 }
 function clearAllHistory() {
@@ -659,7 +659,7 @@ function clearAllHistory() {
   showToast('🗑 History cleared', 'info');
 }
 function loadSavedAccent() {
-  const saved = localStorage.getItem('nexus_accent');
+  const saved = localStorage.getItem('minimind_accent');
   if (saved) { try { const {from,to} = JSON.parse(saved); document.documentElement.style.setProperty('--accent-from',from); document.documentElement.style.setProperty('--accent-to',to); } catch(e){} }
 }
 
@@ -690,6 +690,9 @@ function timeAgo(ts) {
 const styleEl = document.createElement('style');
 styleEl.textContent = `@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}.side-panel.hidden{display:flex!important;}`;
 document.head.appendChild(styleEl);
+
+// Update page tab title
+document.title = 'MiniMind – Real World Problem Solver';
 
 // ============ START ============
 init();

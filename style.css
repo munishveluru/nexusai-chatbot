@@ -1,5 +1,5 @@
 /* =========================================
-   NEXUSAI v2.0 – COMPLETE STYLES
+   MINIMIND v2.0 – COMPLETE STYLES
    ========================================= */
 
 :root {
@@ -239,7 +239,7 @@ body {
 .history-item {
   padding: 10px 12px; border-radius: 12px; cursor: pointer;
   transition: all 0.15s; display: flex; align-items: center; gap: 10px;
-  position: relative; group: true;
+  position: relative;
 }
 .history-item:hover { background: var(--glass-hover); }
 .history-item.active { background: rgba(124,58,237,0.15); }
@@ -281,7 +281,7 @@ body {
 }
 .user-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .user-info { flex: 1; min-width: 0; }
-.user-name { font-size: 0.85rem; font-weight: 600; color: var(--text-primary); truncate; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-name { font-size: 0.85rem; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .user-email { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .settings-cog { font-size: 16px; color: var(--text-muted); }
 
